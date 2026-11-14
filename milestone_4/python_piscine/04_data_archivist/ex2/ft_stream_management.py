@@ -2,8 +2,9 @@ import sys
 
 
 def main() -> None:
-    if len(sys.argv) < 2:
-        print("Usage: ft_ancient_text.py <file>")
+    if len(sys.argv) != 2:
+        sys.stderr.write("Usage: ft_stream_management.py <file>\n")
+        sys.stderr.flush()
         return
 
     filename = sys.argv[1]
@@ -11,48 +12,61 @@ def main() -> None:
     print(f"Accessing file '{filename}'")
 
     try:
-        with open(filename, 'r') as f:
-            print("---\n")
-            print(f.read(), end='')
-            print("\n---")
-            print(f"File '{filename}' closed.\n")
+        f = open(filename, "r")
+        try:
+            content = f.read()
+            print("---")
+            print(content, end="" if content.endswith("\n") else "\n")
+            print("---")
+        finally:
+            f.close()
+        print(f"File '{filename}' closed.")
 
         print("Transform data:")
-        print("---\n")
-
+        lines = content.splitlines(keepends=True)
         transformed_lines = []
-        with open(filename, 'r') as f:
-            for line in f:
-                modified_line = line.rstrip('\n') + "#"
-                transformed_lines.append(modified_line)
-                print(modified_line)
-        print("\n---")
+        for line in lines:
+            if line.endswith("\n"):
+                transformed_lines.append(line[:-1] + "#\n")
+            else:
+                transformed_lines.append(line + "#")
+        transformed_content = "".join(transformed_lines)
+        print("---")
+        print(
+            transformed_content,
+            end="" if transformed_content.endswith("\n") else "\n",
+        )
+        print("---")
 
-        print("Enter new file name (or empty): ", end="")
+        sys.stdout.write("Enter new file name (or empty): ")
         sys.stdout.flush()
 
-        raw_input = sys.stdin.readline()
+        line_in = sys.stdin.readline()
+        if not line_in:
+            print("Not saving data.")
+            return
+        new_filename = line_in.strip()
 
-        if len(raw_input) > 0 and raw_input[len(raw_input) - 1] == '\n':
-            new_filename = raw_input[:-1]
-        else:
-            new_filename = raw_input
+        if not new_filename:
+            print("Not saving data.")
+            return
 
-        if new_filename:
-            print(f"Saving data to '{new_filename}'")
+        print(f"Saving data to '{new_filename}'")
+        try:
+            out_f = open(new_filename, "w")
             try:
-                with open(new_filename, 'w') as f_out:
-                    f_out.write("\n".join(transformed_lines) + "\n")
-                print(f"Data saved in file '{new_filename}'")
-            except Exception as write_error:
-                sys.stderr.write(f"[STDERR] Error opening file '"
-                                 f"{new_filename}': {write_error}\n")
-                sys.stderr.flush()
-                print("Data not saved.")
-        else:
+                out_f.write(transformed_content)
+            finally:
+                out_f.close()
+            print(f"Data saved in file '{new_filename}'.")
+        except OSError as e:
+            sys.stderr.write(
+                f"[STDERR] Error opening file '{new_filename}': {e}\n"
+            )
+            sys.stderr.flush()
             print("Data not saved.")
 
-    except Exception as e:
+    except OSError as e:
         sys.stderr.write(f"[STDERR] Error opening file '{filename}': {e}\n")
         sys.stderr.flush()
 

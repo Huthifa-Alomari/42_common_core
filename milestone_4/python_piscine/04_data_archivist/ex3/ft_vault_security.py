@@ -1,49 +1,43 @@
-import os
+def secure_archive(
+    name: str, action: str | int = "r", content: str | None = None
+) -> tuple[bool, str]:
+    if action not in ("r", "w", 1, 2):
+        return (False, f"Invalid action: {action}")
+
+    mode = "r"
+    if action == "w" or action == 2:
+        mode = "w"
+
+    try:
+        with open(name, mode) as f:
+            if mode == "w":
+                if content is None:
+                    content = ""
+                f.write(content)
+                return (True, "Content successfully written to file")
+            else:
+                data = f.read()
+                return (True, data)
+    except OSError as e:
+        return (False, str(e))
 
 
-def secure_archive(filename: str, action: str = "read",
-                   content: str = "") -> tuple[bool, str]:
-    print(f"\nUsing ’secure_archive’ to {action} from a nonexistent file:")
-    if action == "read":
-        try:
-            with open(filename, "r") as file:
-                return True, file.read()
-        except Exception as e:
-            return False, str(e)
-
-    elif action == "write":
-        try:
-            with open(filename, "w") as file:
-                file.write(content)
-                return True, "Content successfully written to file"
-        except Exception as e:
-            return False, str(e)
-
-    return False, f"Invalid action: {action}"
+def main() -> None:
+    print("=== Cyber Archives Security ===")
+    print()
+    print("Using 'secure_archive' to read from a nonexistent file:")
+    print(secure_archive("/not/existing/file", "r"))
+    print()
+    print("Using 'secure_archive' to read from an inaccessible file:")
+    print(secure_archive("/etc/master.passwd", "r"))
+    print()
+    print("Using 'secure_archive' to read from a regular file:")
+    read_res, content = secure_archive("ancient_fragment.txt", "r")
+    print((read_res, content))
+    print()
+    print("Using 'secure_archive' to write previous content to a new file:")
+    print(secure_archive("new_fragment.txt", "w", content))
 
 
 if __name__ == "__main__":
-    print("=== Cyber Archives Security ===")
-
-    print(secure_archive("/not/existing/file", "read"))
-
-    print(secure_archive("/etc/master.passwd", "read"))
-
-    demo_file = "archive_fragment.txt"
-    demo_content = (
-        "[FRAGMENT 001] Digital preservation protocols established 2087\n"
-        "[FRAGMENT 002] Knowledge must survive the entropy wars\n"
-        "[FRAGMENT 003] Every byte saved is a victory against oblivion\n"
-    )
-
-    with open(demo_file, "w") as f:
-        f.write(demo_content)
-
-    print(secure_archive(demo_file, "read"))
-
-    print(secure_archive("output_vault.txt", "write", demo_content))
-
-    if os.path.exists(demo_file):
-        os.remove(demo_file)
-    if os.path.exists("output_vault.txt"):
-        os.remove("output_vault.txt")
+    main()
