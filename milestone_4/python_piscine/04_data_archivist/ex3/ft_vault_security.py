@@ -1,7 +1,9 @@
 import os
 
 
-def secure_archive(filename, action="read", content=""):
+def secure_archive(filename: str, action: str = "read",
+                   content: str = "") -> tuple[bool, str]:
+    print(f"\nUsing ’secure_archive’ to {action} from a nonexistent file:")
     if action == "read":
         try:
             with open(filename, "r") as file:
@@ -23,10 +25,8 @@ def secure_archive(filename, action="read", content=""):
 if __name__ == "__main__":
     print("=== Cyber Archives Security ===")
 
-    print("\nUsing ’secure_archive’ to read from a nonexistent file:")
     print(secure_archive("/not/existing/file", "read"))
 
-    print("\nUsing ’secure_archive’ to read from an inaccessible file:")
     print(secure_archive("/etc/master.passwd", "read"))
 
     demo_file = "archive_fragment.txt"
@@ -39,10 +39,8 @@ if __name__ == "__main__":
     with open(demo_file, "w") as f:
         f.write(demo_content)
 
-    print("\nUsing ’secure_archive’ to read from a regular file:")
     print(secure_archive(demo_file, "read"))
 
-    print("\nUsing ’secure_archive’ to write previous content to a new file:")
     print(secure_archive("output_vault.txt", "write", demo_content))
 
     if os.path.exists(demo_file):
