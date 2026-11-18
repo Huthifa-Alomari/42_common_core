@@ -10,5 +10,6 @@ def main() -> None:
     print("Testing the hidden create_earth: ", end="")
     print(f"{alchemy.create_earth()}")
 
+
 if __name__ == "__main__":
     main()
