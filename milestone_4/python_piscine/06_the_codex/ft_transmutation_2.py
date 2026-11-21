@@ -1,4 +1,4 @@
-import alchemy.transmutation
+import alchemy
 
 
 def main() -> None:

@@ -1,5 +1,4 @@
 import alchemy
-import alchemy.potions
 
 
 def main() -> None:
