@@ -110,22 +110,41 @@ class LogProcessor(DataProcessor):
 
 
 class DataStream():
+    def __init__(self) -> None:
+        self.processers: list[DataProcessor] = []
+
     def register_processor(self, proc: DataProcessor) -> None:
-        '''method that allows you to register a new data processor to process the data stream.'''
-        pass
+        self.processers.append(proc)
 
     def process_stream(self, stream: list[typing.Any]) -> None:
-        '''method that will analyze each element of the list received as a parameter and send it
-        to the appropriate registered data processor'''
-        pass
+        for procc in self.processers :
+            if procc.validate():
+                procc.ingest(stream)
+
+            else:
+                print("DataStream error - Can`t process element in stream:")
 
     def print_processors_stats(self) -> None:
-        '''method in order to print stream statistics.'''
-        pass
+        print("== DataStream statistics ==")
+        print()
 
 if __name__ == "__main__":
     print("=== Code Nexus - Data Stream ===\n")
 
     print("Initialize Data Stream...")
-    print("== DataStream statistics ==")
+    num = NumericProcessor()
+    num1 = NumericProcessor()
+    log = LogProcessor()
 
+    num.ingest([1, 2, 3, 4, 5])
+    num1.ingest([1, 2, 3, 4])
+    DATA = [{"log_level": "NOTICE", "log_message": "Connection to server"},
+            {"log_level": "ERROR", "log_message": "Unauthorized access!!"}]
+    log.ingest(DATA)
+
+    d = DataStream()
+    d.register_processor(num)
+    d.register_processor(num1)
+    print(d.processers)
+    d.process_stream([num,num1,log])
+    d.print_processors_stats()
