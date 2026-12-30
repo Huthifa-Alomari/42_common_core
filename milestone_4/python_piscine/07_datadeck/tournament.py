@@ -23,7 +23,7 @@ def battle(opponents: list[Opponent]) -> None:
             first_creature = first_factory.create_base()
             second_creature = second_factory.create_base()
 
-            print("- Battle *")
+            print("* Battle *")
             print(first_creature.describe())
             print("vs.")
             print(second_creature.describe())
